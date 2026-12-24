@@ -1,0 +1,109 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/bricolage-grotesque';
+@import '@fontsource-variable/hanken-grotesk';
+@import '@fontsource/la-belle-aurore';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* .paper: a coloured panel that keeps the light palette in dark mode too */
+:root, .paper {
+  --canvas: #e8ecf4;
+  --sheet: #ffffff;
+  --raised: #f7f8fa;
+  --ink: #12151c;
+  --mute: #5f6877;
+  --faint: #98a1b0;
+  --line: #e4e8ee;
+  --pen: #2b50f0;
+  --red: #d5343c;
+  --amber: #b96d05;
+  --green: #15803d;
+  --shadow: 0 1px 2px rgb(18 21 28 / 0.05), 0 12px 32px -18px rgb(18 21 28 / 0.22);
+  --subject-mix: 18%;
+  --rail: #12151c;
+}
+.dark {
+  --canvas: #0c0e13;
+  --sheet: #14171e;
+  --raised: #1b1f28;
+  --ink: #eef1f6;
+  --mute: #9aa3b4;
+  --faint: #687183;
+  --line: #272c37;
+  --pen: #8299ff;
+  --red: #ff7a7f;
+  --amber: #f2b04b;
+  --green: #5fd08a;
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 16px 40px -18px rgb(0 0 0 / 0.7);
+  --subject-mix: 26%;
+  --rail: #14171e;
+}
+
+@theme inline {
+  --font-sans: 'Hanken Grotesk Variable', system-ui, sans-serif;
+  --font-display: 'Bricolage Grotesque Variable', 'Hanken Grotesk Variable', sans-serif;
+  --font-signature: 'La Belle Aurore', cursive;
+  --color-canvas: var(--canvas);
+  --color-sheet: var(--sheet);
+  --color-raised: var(--raised);
+  --color-ink: var(--ink);
+  --color-mute: var(--mute);
+  --color-faint: var(--faint);
+  --color-line: var(--line);
+  --color-pen: var(--pen);
+  --color-red: var(--red);
+  --color-amber: var(--amber);
+  --color-green: var(--green);
+  --shadow-sheet: var(--shadow);
+  --color-rail: var(--rail);
+  /* poster paints: the same in light and dark, always with ink or white on top */
+  --color-cobalt: #2b50f0;
+  --color-forest: #0b6b52;
+  --color-sun: #ffc933;
+  --color-mint: #8ce0bf;
+  --color-rose: #ffb3d4;
+  --color-sky: #a8d6ff;
+  --color-poster: #12151c;
+}
+
+@layer base {
+  body {
+    @apply bg-canvas font-sans text-[15px] text-ink antialiased;
+    font-variant-numeric: tabular-nums;
+  }
+  button { cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--pen); outline-offset: 2px; }
+}
+
+/* one soft colour per subject: set --s, everything else is mixed from it (works in dark mode too) */
+.subject {
+  background: color-mix(in oklab, var(--s) var(--subject-mix), var(--sheet));
+  color: color-mix(in oklab, var(--s) 62%, var(--ink));
+}
+.subject.is-over { background: color-mix(in oklab, var(--s) 6%, var(--sheet)); color: color-mix(in oklab, var(--s) 22%, var(--faint)); }
+.subject-dot { background: var(--s); print-color-adjust: exact; }
+
+@keyframes rise { from { opacity: 0; transform: translateY(10px); } }
+.rise { animation: rise 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; animation-delay: calc(var(--i, 0) * 35ms); }
+@keyframes grow { from { clip-path: inset(0 100% 0 0 round 10px); } to { clip-path: inset(0 0 0 0 round 10px); } }
+.grow { animation: grow 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; animation-delay: calc(var(--i, 0) * 28ms); }
+@keyframes blink { 50% { opacity: 0; } }
+.caret { display: inline-block; width: 2px; height: 1.05em; margin-left: 2px; vertical-align: -0.15em; background: var(--pen); animation: blink 1s steps(1) infinite; }
+@media (prefers-reduced-motion: reduce) { .rise, .grow, .caret { animation: none; } }
+
+.drawer[open] { animation: drawer 0.35s cubic-bezier(0.2, 0.8, 0.2, 1); }
+@keyframes drawer { from { transform: translateX(32px); opacity: 0; } }
+select { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%2398a1b0' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; }
+
+@media print {
+  @page { margin: 14mm; }
+  body { background: #fff; }
+}
+
+/* a lesson that's happening right now gets its full colour */
+.subject.is-live { background: var(--s); color: #fff; }
+@keyframes pop { from { transform: scale(0); } }
+.pop { transform-box: fill-box; transform-origin: center; animation: pop 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.1) backwards; animation-delay: calc(var(--i, 0) * 9ms); }
+@keyframes tall { from { transform: scaleY(0); } }
+.tall { transform-origin: bottom; animation: tall 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; animation-delay: calc(var(--i, 0) * 70ms); }
+@media (prefers-reduced-motion: reduce) { .pop, .tall { animation: none; } }
